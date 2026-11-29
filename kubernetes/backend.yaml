@@ -19,17 +19,31 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
+
+          envFrom:
+            - configMapRef:
+                name: employee-backend-config
+
           env:
-            - name: PORT
-              value: "5000"
-            - name: MONGO_URI
-              value: "mongodb://mongodb:27017/employee_management"
+            - name: MONGO_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: MONGO_USERNAME
+
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: MONGO_PASSWORD
+
           readinessProbe:
             httpGet:
               path: /health
               port: 5000
             initialDelaySeconds: 10
             periodSeconds: 5
+
           livenessProbe:
             httpGet:
               path: /health
